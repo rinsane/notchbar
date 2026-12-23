@@ -121,9 +121,15 @@ fn find_bar_suffix(s: &str) -> Option<usize> {
         .find(|&i| bytes.get(i + 4).is_some_and(|b| b.is_ascii_digit()))
 }
 
-/// File name written for one display.
-pub fn output_file_name(base: &str, display_slug: &str, bar_px: u32) -> String {
-    format!("{base}-{display_slug}-bar{bar_px}-notchbar.png")
+/// File name written for one display. The radius is part of the name only
+/// when set, so a changed corner is always a new path (macOS caches by path).
+pub fn output_file_name(base: &str, display_slug: &str, bar_px: u32, radius_px: u32) -> String {
+    let corner = if radius_px > 0 {
+        format!("-r{radius_px}")
+    } else {
+        String::new()
+    };
+    format!("{base}-{display_slug}-bar{bar_px}{corner}-notchbar.png")
 }
 
 /// One `--bar` argument.
@@ -314,6 +320,8 @@ mod tests {
         assert_eq!(base_name(p, &slugs), "big-sur");
         let p = Path::new("/x/big-sur-external-monitor-bar0-notchbar.png");
         assert_eq!(base_name(p, &slugs), "big-sur");
+        let p = Path::new("/x/big-sur-built-in-retina-display-bar66-r24-notchbar.png");
+        assert_eq!(base_name(p, &slugs), "big-sur");
     }
 
     #[test]
@@ -339,7 +347,7 @@ mod tests {
     #[test]
     fn file_name_format() {
         assert_eq!(
-            output_file_name("big-sur", "built-in-retina-display", 66),
+            output_file_name("big-sur", "built-in-retina-display", 66, 0),
             "big-sur-built-in-retina-display-bar66-notchbar.png"
         );
     }

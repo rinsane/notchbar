@@ -1,6 +1,6 @@
 [package]
 name = "notchbar"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.82"
 description = "Paint a black band, exactly as tall as each display's menu bar, across the top of your macOS wallpaper so the notch disappears."

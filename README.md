@@ -41,6 +41,7 @@ notchbar --list                  # show each display, its pixel size and menu ba
 notchbar --bar 24 beach.jpg      # 24 pt band on displays that report no menu bar
 notchbar --bar built-in=40 --bar lg=28 beach.jpg   # per-display heights
 notchbar --out /tmp/walls --no-set beach.jpg       # write somewhere else
+notchbar --corner-radius 16 beach.jpg              # curve the band into the screen edges
 ```
 
 | Option | What it does |
@@ -50,6 +51,7 @@ notchbar --out /tmp/walls --no-set beach.jpg       # write somewhere else
 | `--list` | Print each display's name, pixel size and measured band, then exit. A band of 0 means that display has no menu bar of its own. |
 | `--bar N` | Band height in points for displays that report no menu bar. Default 0 (no band). |
 | `--bar PATTERN=N` | Band height for any display whose name contains `PATTERN` (case-insensitive). This wins even over a measured menu bar, so it is the way to change the built-in screen. Repeatable. |
+| `--corner-radius PT` | Curve the bottom corners of the band into the screen edges with this radius, so the rounded top corners of a full-width window sit flush against it. Default 0 (flat). Around 10 to 16 matches recent macOS windows. |
 | `--out DIR` | Output folder. Default `~/Pictures/Wallpapers`. |
 
 Output files are named `<image>-<display>-bar<px>-notchbar.png`. Running notchbar again on one of its own outputs strips the old suffixes, so names never stack.

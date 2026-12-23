@@ -42,6 +42,12 @@ struct Cli {
     #[arg(long = "bar", value_name = "N | PATTERN=N")]
     bar: Vec<String>,
 
+    /// Round the band's bottom corners into the screen edges with this radius
+    /// in points, so the rounded top corners of a full-width window fit it.
+    /// 0 (the default) keeps a flat band.
+    #[arg(long, value_name = "PT", default_value_t = 0.0)]
+    corner_radius: f64,
+
     /// Output folder. Default: ~/Pictures/Wallpapers
     #[arg(long, value_name = "DIR")]
     out: Option<PathBuf>,
@@ -57,6 +63,9 @@ fn main() {
 fn run(cli: Cli) -> Result<()> {
     let mtm = MainThreadMarker::new().context("notchbar must run on the main thread")?;
     let bars = BarSettings::from_specs(&cli.bar).map_err(anyhow::Error::msg)?;
+    if !(cli.corner_radius >= 0.0 && cli.corner_radius.is_finite()) {
+        anyhow::bail!("--corner-radius must be 0 or more");
+    }
     let displays = mac::displays(mtm);
     if displays.is_empty() {
         bail!("no displays found");
@@ -123,8 +132,13 @@ fn run(cli: Cli) -> Result<()> {
         } else {
             slugs[i].clone()
         };
-        let path = out_dir.join(output_file_name(&base, &display_slug, bar_px));
-        let img = render::render(&src, w, h, bar_px);
+        let radius_px = if bar_px > 0 {
+            to_px(cli.corner_radius, d.scale)
+        } else {
+            0
+        };
+        let path = out_dir.join(output_file_name(&base, &display_slug, bar_px, radius_px));
+        let img = render::render(&src, w, h, bar_px, radius_px);
         img.save(&path)
             .with_context(|| format!("cannot write {}", path.display()))?;
         if bar_px == 0 {
